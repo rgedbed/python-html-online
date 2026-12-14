@@ -5,6 +5,7 @@ import uuid
 from datetime import datetime, timedelta
 from functools import wraps
 from flask import Flask, request, redirect, url_for, session, flash, render_template_string, abort
+from starlette.middleware.wsgi import WSGIMiddleware
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(APP_DIR, "attendance.sqlite3")
@@ -400,6 +401,10 @@ def unban(bid):
                 if not still: c.execute("UPDATE users SET banned=0 WHERE id=?",(b["user_id"],))
     flash("مسدودی رفع شد.")
     return redirect(url_for("bans"))
+
+# ASGI adapter for deployments started with Uvicorn (e.g. Render).
+# Keep the Flask application as `app`; Uvicorn should target `asgi_app`.
+asgi_app = WSGIMiddleware(app)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
