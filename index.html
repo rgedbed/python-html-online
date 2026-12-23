@@ -27,6 +27,8 @@ button:focus-visible{outline:3px solid #fff}
 </main>
 <nav>
   <button id="share" hidden>ارسال لینک دعوت</button>
+  <button id="ok" hidden>اجازه ورود</button>
+  <button id="no" hidden>رد کردن</button>
   <button id="mic">قطع میکروفون</button>
   <button id="cam">خاموش کردن دوربین</button>
   <button id="end">پایان تماس</button>
@@ -35,13 +37,23 @@ button:focus-visible{outline:3px solid #fff}
 <script>
 const $ = id => document.getElementById(id);
 const say = t => { $('status').textContent = t; $('status').hidden = !t; };
-const room = location.hash.slice(1);
-let stream, peer, call;
+const [room, key] = location.hash.slice(1).split('.');
+const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+let stream, peer, call, pending, used = false;
+
+async function showCode(c) {
+  const pc = c.peerConnection;
+  const fp = d => (d.sdp.match(/a=fingerprint:\S+ (\S+)/) || [])[1];
+  const data = new TextEncoder().encode([fp(pc.localDescription), fp(pc.remoteDescription)].sort().join());
+  const h = new DataView(await crypto.subtle.digest('SHA-256', data));
+  say('کد امنیتی: ' + String(h.getUint32(0) % 1000000).padStart(6,'0') + ' (برای هر دو باید یکی باشد)');
+}
+function ask(show) { $('ok').hidden = $('no').hidden = !show; }
 
 function attach(c) {
   call = c;
-  c.on('stream', s => { $('remote').srcObject = s; $('remote').play().catch(()=>{}); say(''); });
-  c.on('close', () => { call = null; $('remote').srcObject = null; say('طرف مقابل تماس را ترک کرد.'); });
+  c.on('stream', s => { $('remote').srcObject = s; $('remote').play().catch(()=>{}); showCode(c); });
+  c.on('close', () => { call = null; $('remote').srcObject = null; say('تماس تمام شد. برای تماس تازه، سازنده صفحه را دوباره باز کند و لینک جدید بفرستد.'); });
   c.on('error', () => say('تماس قطع شد. صفحه را دوباره باز کنید.'));
 }
 
@@ -55,17 +67,19 @@ async function start() {
   peer = new Peer();
   peer.on('open', id => {
     if (room) {
-      say('در حال وصل شدن…');
-      attach(peer.call(room, stream));
+      say('منتظر تأیید سازندهٔ لینک…');
+      attach(peer.call(room, stream, {metadata: key}));
     } else {
       $('share').hidden = false;
       say('لینک دعوت را بفرستید و این صفحه را باز نگه دارید.');
     }
   });
   peer.on('call', c => {
-    if (call) return c.close();   // فقط دو نفر
-    c.answer(stream);
-    attach(c);
+    // کلید درست، فقط یک مهمان
+    if (room || used || pending || c.metadata !== token) return c.close();
+    pending = c;
+    ask(true);
+    say('یک نفر می‌خواهد وارد شود. اجازه می‌دهید؟');
   });
   peer.on('error', e => say(e.type === 'peer-unavailable'
     ? 'سازندهٔ لینک آنلاین نیست. لینک تازه بگیرید.'
@@ -73,7 +87,7 @@ async function start() {
 }
 
 $('share').onclick = async () => {
-  const url = location.href.split('#')[0] + '#' + peer.id;
+  const url = location.href.split('#')[0] + '#' + peer.id + '.' + token;
   try {
     if (navigator.share) await navigator.share({url});
     else { await navigator.clipboard.writeText(url); say('لینک کپی شد.'); }
@@ -87,12 +101,27 @@ function toggle(kind, btn, off, on) {
   t.enabled = !t.enabled;
   btn.textContent = t.enabled ? off : on;
 }
+$('ok').onclick = () => {
+  used = true;
+  $('share').hidden = true;
+  ask(false);
+  pending.answer(stream);
+  attach(pending);
+  pending = null;
+};
+$('no').onclick = () => {
+  pending.close();
+  pending = null;
+  ask(false);
+  say('رد شد. لینک را فقط برای فرد موردنظر بفرستید.');
+};
 $('mic').onclick = e => toggle('audio', e.target, 'قطع میکروفون', 'وصل میکروفون');
 $('cam').onclick = e => toggle('video', e.target, 'خاموش کردن دوربین', 'روشن کردن دوربین');
 $('end').onclick = () => {
   peer?.destroy();
   stream?.getTracks().forEach(t => t.stop());
   $('share').hidden = true;
+  ask(false);
   $('remote').srcObject = null;
   say('تماس تمام شد. برای تماس تازه صفحه را دوباره باز کنید.');
 };
