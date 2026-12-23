@@ -30,7 +30,6 @@ button:focus-visible{outline:3px solid #fff}
   <button id="ok" hidden>اجازه ورود</button>
   <button id="no" hidden>رد کردن</button>
   <button id="mic">قطع میکروفون</button>
-  <button id="flip">چرخاندن دوربین</button>
   <button id="cam">خاموش کردن دوربین</button>
   <button id="end">پایان تماس</button>
 </nav>
@@ -57,7 +56,7 @@ function attach(c) {
   if (room === undefined || !room) say('در حال وصل شدن…');
   pc?.addEventListener('iceconnectionstatechange', () => {
     const st = pc.iceConnectionState;
-    if (st === 'connected' || st === 'completed') { showCode(c); limit(); }
+    if (st === 'connected' || st === 'completed') showCode(c);
     if (st === 'failed') say('اتصال مستقیم برقرار نشد. اینترنت دیگری امتحان کنید؛ شاید سرور TURN لازم باشد.');
   });
   c.on('stream', s => { $('remote').srcObject = s; $('remote').play().catch(()=>{}); showCode(c); });
@@ -122,40 +121,6 @@ $('no').onclick = () => {
   pending = null;
   ask(false);
   say('رد شد. لینک را فقط برای فرد موردنظر بفرستید.');
-};
-// سقف حجم تصویر برای تأخیر کمتر
-async function limit() {
-  const sender = call?.peerConnection?.getSenders().find(x => x.track?.kind === 'video');
-  if (!sender) return;
-  const p = sender.getParameters();
-  if (!p.encodings?.length) return;
-  p.encodings[0].maxBitrate = 500000;
-  await sender.setParameters(p).catch(()=>{});
-}
-let facing = 'user', flipping = false;
-const getCam = f => navigator.mediaDevices.getUserMedia({video:{facingMode:f, width:{ideal:480}, height:{ideal:360}, frameRate:{ideal:15, max:20}}});
-$('flip').onclick = async () => {
-  const old = stream?.getVideoTracks()[0];
-  if (!old || flipping || old.readyState === 'ended') return;
-  flipping = true;
-  old.stop();
-  let next = facing === 'user' ? 'environment' : 'user', track;
-  try { track = (await getCam(next)).getVideoTracks()[0]; }
-  catch (e) {
-    next = facing;
-    try { track = (await getCam(next)).getVideoTracks()[0]; } catch (e2) {}
-  }
-  flipping = false;
-  if (!track) return say('دوربین در دسترس نیست. صفحه را دوباره باز کنید.');
-  if (peer.destroyed) return track.stop();
-  facing = next;
-  track.enabled = old.enabled;
-  stream.removeTrack(old);
-  stream.addTrack(track);
-  $('local').srcObject = stream;
-  $('local').style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
-  const sender = call?.peerConnection?.getSenders().find(x => x.track?.kind === 'video');
-  if (sender) await sender.replaceTrack(track);
 };
 $('mic').onclick = e => toggle('audio', e.target, 'قطع میکروفون', 'وصل میکروفون');
 $('cam').onclick = e => toggle('video', e.target, 'خاموش کردن دوربین', 'روشن کردن دوربین');
