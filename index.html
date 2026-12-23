@@ -66,7 +66,7 @@ function attach(c) {
 
 async function start() {
   try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:true});
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:480}, height:{ideal:360}, frameRate:{ideal:15, max:20}}, audio:{echoCancellation:true, noiseSuppression:true}});
   } catch (e) {
     return say('دسترسی به دوربین و میکروفون ممکن نشد. اجازه بدهید و لینک را با https در کروم یا سافاری باز کنید.');
   }
