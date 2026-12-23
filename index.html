@@ -3,136 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تماس تصویری</title>
+<meta name="theme-color" content="#071b1c">
+<title>هم‌تماس | تماس تصویری</title>
 <style>
+:root{color-scheme:dark;--bg:#071b1c;--panel:#102829;--panel2:#173637;--text:#eef8f5;--muted:#a9c1bb;--mint:#78e0c1;--gold:#f2c36b;--red:#e56868}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;background:#12302f;color:#f2f7f5;font-family:Tahoma,system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{flex:1;position:relative;min-height:0;background:#0c2221}
-video{object-fit:cover;background:#0c2221}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% -20%,#23514b 0,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,system-ui,sans-serif}
+button,input{font:inherit}
+button{border:0;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{min-height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+header{height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:-.4px;font-size:19px}.brand span{color:var(--mint)}
+.pill{font-size:12px;color:var(--muted);background:#ffffff0d;border:1px solid #ffffff16;padding:8px 12px;border-radius:99px}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0 20px}
+.stage{position:relative;min-height: min(66dvh,650px);height: min(66dvh,650px);background:#020d0e;border:1px solid #ffffff18;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #0006}
+video{display:block;object-fit:cover;background:#071718}
 #remote{width:100%;height:100%}
-#local{position:absolute;bottom:12px;left:12px;width:30%;max-width:200px;aspect-ratio:3/4;border-radius:12px;border:2px solid #f2b84b;transform:scaleX(-1)}
-#status{position:absolute;top:12px;inset-inline:12px;margin:0;padding:10px;text-align:center;background:#12302fdd;border-radius:8px;line-height:1.7}
-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px}
-button{font:inherit;border:0;border-radius:999px;padding:12px 18px;background:#2b5755;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #fff}
-#share{background:#f2b84b;color:#12302f}
-#end{background:#c8423b}
+#local{position:absolute;left:16px;bottom:16px;width:clamp(108px,25%,210px);aspect-ratio:3/4;border:2px solid #ffffffb8;border-radius:17px;box-shadow:0 8px 30px #0008;transform:scaleX(-1);background:#142c2c}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none;background:linear-gradient(180deg,#06151644,transparent 35%,#06151655)}
+.overlay-inner{max-width:420px}.orb{width:82px;height:82px;margin:0 auto 18px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg,#2c6259,#143532);font-size:34px;box-shadow:0 12px 45px #0006}
+.overlay h1{font-size:22px;margin:0 0 10px}.overlay p{color:#d1e2dc;line-height:1.9;margin:0;font-size:14px}
+#status{position:absolute;top:14px;right:14px;left:14px;margin:0;padding:10px 14px;border:1px solid #ffffff20;background:#071b1cbb;backdrop-filter:blur(12px);border-radius:12px;text-align:center;font-size:13px;line-height:1.7}
+#timer{position:absolute;bottom:16px;right:16px;background:#071b1cbb;padding:8px 12px;border-radius:10px;font-size:12px;font-variant-numeric:tabular-nums}
+.controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px}
+.control{min-width:104px;padding:13px 16px;border-radius:15px;background:var(--panel2);border:1px solid #ffffff12;font-size:13px;transition:.18s}
+.control:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.control.primary{background:var(--mint);color:#082321;font-weight:700}
+.control.danger{background:#572729;color:#ffe9e7}
+.control:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.panel{background:#0d2223;border:1px solid #ffffff17;border-radius:18px;padding:16px}
+.panel h2{font-size:15px;margin:0 0 10px}.panel p{font-size:12px;line-height:1.8;color:var(--muted);margin:7px 0}
+.invite{display:flex;gap:8px}.invite input{min-width:0;flex:1;background:#071718;border:1px solid #ffffff22;border-radius:12px;padding:12px;color:var(--text);direction:ltr}
+.invite button{background:var(--gold);color:#201707;padding:0 16px;border-radius:12px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{background:#1b3b3b;padding:10px 13px;border-radius:11px;font-size:12px}
+#incoming{display:none;border:1px solid #e8c47755;background:#302a1b}
+#incoming.show{display:block}
+#incoming .actions button:first-child{background:var(--mint);color:#082321}
+footer{text-align:center;color:#718b84;font-size:11px;padding:12px 0 18px}
+@media(min-width:760px){main{display:grid;grid-template-columns:minmax(0,1fr) 310px;align-items:center}.stage{grid-column:1;grid-row:1/4;height:min(70dvh,680px)}.side{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:12px}.controls{justify-content:stretch}.control{flex:1;min-width:0}}
+@media(max-width:520px){.app{padding-inline:10px}.stage{min-height:56dvh;height:56dvh;border-radius:18px}.control{min-width:calc(33.333% - 8px);padding:12px 8px;font-size:12px}.overlay h1{font-size:19px}}
 </style>
 </head>
 <body>
+<div class="app">
+<header><div class="brand">هم‌<span>تماس</span></div><div class="pill" id="mode">آماده‌سازی تماس امن</div></header>
 <main>
+<section class="stage" aria-label="صفحه تماس تصویری">
   <video id="remote" autoplay playsinline></video>
   <video id="local" autoplay playsinline muted></video>
-  <p id="status">در حال آماده‌سازی…</p>
+  <div class="overlay" id="placeholder"><div class="overlay-inner"><div class="orb">✦</div><h1>تماس تصویری ساده و خصوصی</h1><p>برای شروع، دسترسی دوربین و میکروفون را بدهید. هنگام تماس، تصویر شما در گوشه صفحه نمایش داده می‌شود.</p></div></div>
+  <p id="status" role="status" aria-live="polite">در حال آماده‌سازی…</p>
+  <div id="timer">00:00</div>
+</section>
+<aside class="side">
+  <section class="panel" id="invitePanel">
+    <h2>لینک دعوت</h2>
+    <p id="inviteHelp">برای ساخت لینک، ابتدا دوربین و میکروفون را فعال کنید. صفحه میزبان باید تا پایان تماس باز بماند.</p>
+    <div class="invite"><input id="inviteUrl" readonly placeholder="لینک دعوت اینجا نمایش داده می‌شود"><button id="copy" disabled>کپی</button></div>
+    <div class="actions"><button id="share" disabled>اشتراک‌گذاری لینک</button><button id="newLink" disabled>ساخت لینک تازه</button></div>
+  </section>
+  <section class="panel" id="incoming">
+    <h2>درخواست ورود</h2><p>یک نفر با لینک دعوت می‌خواهد وارد تماس شود. فقط در صورت شناختن مخاطب اجازه بدهید.</p>
+    <div class="actions"><button id="accept">اجازه ورود</button><button id="reject">رد درخواست</button></div>
+  </section>
+  <div class="controls">
+    <button class="control" id="mic" disabled>🎙 قطع میکروفون</button>
+    <button class="control" id="cam" disabled>📷 خاموشی دوربین</button>
+    <button class="control" id="flip" disabled>🔄 چرخش دوربین</button>
+    <button class="control danger" id="end" disabled>پایان تماس</button>
+  </div>
+  <section class="panel"><h2>وضعیت اتصال</h2><p id="quality">هنوز تماسی برقرار نشده است.</p><p id="security">کد امنیتی پس از برقراری تماس نمایش داده می‌شود. برای اطمینان، کدها را تلفنی با مخاطب مقایسه کنید.</p></section>
+</aside>
 </main>
-<nav>
-  <button id="share" hidden>ارسال لینک دعوت</button>
-  <button id="ok" hidden>اجازه ورود</button>
-  <button id="no" hidden>رد کردن</button>
-  <button id="mic">قطع میکروفون</button>
-  <button id="cam">خاموش کردن دوربین</button>
-  <button id="end">پایان تماس</button>
-</nav>
+<footer>برای تماس تصویری، از HTTPS و مرورگر به‌روز استفاده کنید.</footer>
+</div>
+
+<!-- برای هاست خودتان می‌توانید PeerServer را خودتان میزبانی کنید؛ تنظیمات پایین فایل را ببینید. -->
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
+/*
+  تنظیمات زیر را با اطلاعات سرویس خودتان تکمیل کنید.
+  PEER_CONFIG: آدرس PeerServer خودتان (در صورت استفاده از PeerJS Cloud خالی بماند).
+  ICE_SERVERS: آدرس و اطلاعات TURN معتبر خودتان را اضافه کنید.
+  اطلاعات محرمانه TURN را داخل فایل عمومی نگذارید؛ بهتر است اعتبارنامه کوتاه‌عمر از سرور بگیرید.
+*/
+const PEER_CONFIG = null; // نمونه: {host:"signal.example.com",port:443,path:"/peerjs",secure:true}
+const ICE_SERVERS = [
+  {urls:"stun:stun.l.google.com:19302"}
+  // نمونه TURN (با مقادیر واقعی سرویس خودتان جایگزین کنید):
+  // {urls:"turn:turn.example.com:3478",username:"TEMP_USER",credential:"TEMP_PASSWORD"}
+];
 const $ = id => document.getElementById(id);
-const say = t => { $('status').textContent = t; $('status').hidden = !t; };
-const [room, key] = location.hash.slice(1).split('.');
-const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
-let stream, peer, call, pending, used = false;
-
-async function showCode(c) {
-  const pc = c.peerConnection;
-  const fp = d => (d.sdp.match(/a=fingerprint:\S+ (\S+)/) || [])[1];
-  const data = new TextEncoder().encode([fp(pc.localDescription), fp(pc.remoteDescription)].sort().join());
-  const h = new DataView(await crypto.subtle.digest('SHA-256', data));
-  say('کد امنیتی: ' + String(h.getUint32(0) % 1000000).padStart(6,'0') + ' (برای هر دو باید یکی باشد)');
+const say = t => { $("status").textContent=t; };
+const params = location.hash.slice(1).split(".");
+const room = params[0] || "";
+const inviteKey = params[1] || "";
+const isGuest = !!room;
+let peer=null, stream=null, activeCall=null, pendingCall=null, used=false;
+let currentFacing="user", callStartedAt=0, timerHandle=null, securityCode="";
+const rtcConfig={iceServers:ICE_SERVERS,iceCandidatePoolSize:8,bundlePolicy:"max-bundle"};
+function randomToken(){const b=crypto.getRandomValues(new Uint8Array(16));return [...b].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const token=randomToken();
+function showIncoming(v){$("incoming").classList.toggle("show",v);}
+function setButtons(on){["mic","cam","flip","end"].forEach(id=>$(id).disabled=!on);}
+function timerStart(){callStartedAt=Date.now();clearInterval(timerHandle);timerHandle=setInterval(()=>{let s=Math.floor((Date.now()-callStartedAt)/1000);$("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");},1000);}
+function timerStop(){clearInterval(timerHandle);$("timer").textContent="00:00";}
+async function getMedia(facing=currentFacing){
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error("مرورگر یا اتصال امن HTTPS از دوربین پشتیبانی نمی‌کند.");
+  const constraints={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}};
+  return navigator.mediaDevices.getUserMedia(constraints);
 }
-function ask(show) { $('ok').hidden = $('no').hidden = !show; }
-
-function attach(c) {
-  call = c;
-  const pc = c.peerConnection;
-  if (room === undefined || !room) say('در حال وصل شدن…');
-  pc?.addEventListener('iceconnectionstatechange', () => {
-    const st = pc.iceConnectionState;
-    if (st === 'connected' || st === 'completed') showCode(c);
-    if (st === 'failed') say('اتصال مستقیم برقرار نشد. اینترنت دیگری امتحان کنید؛ شاید سرور TURN لازم باشد.');
-  });
-  c.on('stream', s => { $('remote').srcObject = s; $('remote').play().catch(()=>{}); showCode(c); });
-  c.on('close', () => { call = null; $('remote').srcObject = null; say('تماس تمام شد. برای تماس تازه، سازنده صفحه را دوباره باز کند و لینک جدید بفرستد.'); });
-  c.on('error', () => say('تماس قطع شد. صفحه را دوباره باز کنید.'));
-}
-
-async function start() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:true});
-  } catch (e) {
-    return say('دسترسی به دوربین و میکروفون ممکن نشد. اجازه بدهید و لینک را با https در کروم یا سافاری باز کنید.');
+async function startMedia(){
+  try{
+    stream=await getMedia();
+    $("local").srcObject=stream;
+    $("placeholder").style.display="none";
+    setButtons(true);
+    return true;
+  }catch(e){
+    say(e.name==="NotAllowedError"?"دسترسی دوربین یا میکروفون رد شده است. مجوز سایت را در مرورگر فعال کنید.":e.name==="NotFoundError"?"دوربین یا میکروفون در این دستگاه پیدا نشد.":"دسترسی به دوربین ممکن نشد: "+(e.message||e.name));
+    $("mode").textContent="نیاز به دسترسی دوربین";
+    return false;
   }
-  $('local').srcObject = stream;
-  peer = new Peer();
-  peer.on('open', id => {
-    if (room) {
-      say('منتظر تأیید سازندهٔ لینک…');
-      attach(peer.call(room, stream, {metadata: key}));
-    } else {
-      $('share').hidden = false;
-      say('لینک دعوت را بفرستید و این صفحه را باز نگه دارید.');
+}
+function createPeer(){
+  if(!window.Peer){say("کتابخانه تماس بارگذاری نشد. اتصال اینترنت یا دسترسی به CDN را بررسی کنید.");return;}
+  try{peer=PEER_CONFIG?new Peer(undefined,{...PEER_CONFIG,config:rtcConfig}):new Peer(undefined,{config:rtcConfig});}
+  catch(e){say("ساخت ارتباط ممکن نشد: "+e.message);return;}
+  peer.on("open",id=>{
+    $("mode").textContent=isGuest?"در انتظار میزبان":"میزبان آماده است";
+    if(isGuest){
+      say("درخواست ورود ارسال شد؛ منتظر تأیید میزبان بمانید.");
+      const c=peer.call(room,stream,{metadata:{key:inviteKey},sdpTransform:sdp=>sdp});
+      if(!c){say("ارسال درخواست تماس ممکن نشد.");return;}
+      attachCall(c,false);
+    }else{
+      const url=location.href.split("#")[0]+"#"+id+"."+token;
+      $("inviteUrl").value=url;$("copy").disabled=false;$("share").disabled=false;$("newLink").disabled=false;
+      say("آماده‌اید. لینک دعوت را فقط برای مخاطب موردنظر بفرستید.");
     }
   });
-  peer.on('call', c => {
-    // کلید درست، فقط یک مهمان
-    if (room || used || pending || c.metadata !== token) return c.close();
-    pending = c;
-    ask(true);
-    say('یک نفر می‌خواهد وارد شود. اجازه می‌دهید؟');
+  peer.on("call",c=>{
+    if(isGuest||used||pendingCall||c.metadata?.key!==token){c.close();return;}
+    pendingCall=c;showIncoming(true);say("درخواست ورود دریافت شد. هویت مخاطب را بررسی کنید.");
   });
-  peer.on('error', e => say(e.type === 'peer-unavailable'
-    ? 'سازندهٔ لینک آنلاین نیست. لینک تازه بگیرید.'
-    : 'ارتباط با سرور برقرار نشد. اینترنت را بررسی کنید و صفحه را دوباره باز کنید.'));
+  peer.on("error",e=>say(e.type==="peer-unavailable"?"میزبان در دسترس نیست یا لینک قدیمی است.": "خطای ارتباط: "+e.type+". سرور Signaling را بررسی کنید."));
+  peer.on("disconnected",()=>{say("ارتباط با سرور هماهنگی قطع شد؛ تلاش برای اتصال مجدد…");try{peer.reconnect();}catch{}});
+  peer.on("close",()=>{if(!activeCall)say("ارتباط بسته شد. برای تماس تازه صفحه را دوباره باز کنید.");});
 }
-
-$('share').onclick = async () => {
-  const url = location.href.split('#')[0] + '#' + peer.id + '.' + token;
-  try {
-    if (navigator.share) await navigator.share({url});
-    else { await navigator.clipboard.writeText(url); say('لینک کپی شد.'); }
-  } catch (e) {
-    if (e.name !== 'AbortError') say(url);
-  }
-};
-function toggle(kind, btn, off, on) {
-  const t = stream?.getTracks().find(t => t.kind === kind);
-  if (!t) return;
-  t.enabled = !t.enabled;
-  btn.textContent = t.enabled ? off : on;
+function fingerprint(pc){
+  try{
+    const all=[pc.localDescription?.sdp,pc.remoteDescription?.sdp].filter(Boolean).join("\n");
+    const matches=[...all.matchAll(/a=fingerprint:\S+\s+([A-Fa-f0-9:]+)/g)].map(x=>x[1].toUpperCase());
+    return [...new Set(matches)].sort().join("|");
+  }catch{return "";}
 }
-$('ok').onclick = () => {
-  used = true;
-  $('share').hidden = true;
-  ask(false);
-  pending.answer(stream);
-  attach(pending);
-  pending = null;
-};
-$('no').onclick = () => {
-  pending.close();
-  pending = null;
-  ask(false);
-  say('رد شد. لینک را فقط برای فرد موردنظر بفرستید.');
-};
-$('mic').onclick = e => toggle('audio', e.target, 'قطع میکروفون', 'وصل میکروفون');
-$('cam').onclick = e => toggle('video', e.target, 'خاموش کردن دوربین', 'روشن کردن دوربین');
-$('end').onclick = () => {
-  peer?.destroy();
-  stream?.getTracks().forEach(t => t.stop());
-  $('share').hidden = true;
-  ask(false);
-  $('remote').srcObject = null;
-  say('تماس تمام شد. برای تماس تازه صفحه را دوباره باز کنید.');
-};
-start();
+async function updateSecurity(pc){
+  const fp=fingerprint(pc);
+  if(!fp)return;
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(fp));
+  const arr=[...new Uint8Array(digest)].slice(0,4);
+  securityCode=arr.map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();
+  $("security").textContent="اثر انگشت اتصال: "+securityCode+" — کد را با مخاطب از راهی جداگانه مقایسه کنید.";
+}
+function attachCall(c,answerNow){
+  activeCall=c;
+  const pc=c.peerConnection;
+  pc.addEventListener("iceconnectionstatechange",()=>{
+    const s=pc.iceConnectionState;
+    $("quality").textContent="وضعیت مسیر رسانه: "+s;
+    if(s==="connected"||s==="completed"){timerStart();updateSecurity(pc);$("mode").textContent="تماس برقرار است";}
+    if(s==="disconnected")say("اتصال ناپایدار است؛ در حال تلاش برای بازیابی…");
+    if(s==="failed")say("اتصال مستقیم ناموفق بود. پیکربندی TURN معتبر لازم است.");
+    if(s==="closed")say("ارتباط رسانه بسته شد.");
+  });
+  c.on("stream",remote=>{
+    $("remote").srcObject=remote;$("remote").play().catch(()=>{});
+    $("placeholder").style.display="none";say("تماس تصویری برقرار شد.");updateSecurity(pc);
+  });
+  c.on("close",()=>cleanupCall("تماس پایان یافت."));
+  c.on("error",()=>cleanupCall("تماس با خطا روبه‌رو شد. دوباره تلاش کنید."));
+  if(answerNow)c.answer(stream);
+}
+function cleanupCall(message){
+  activeCall=null;pendingCall=null;showIncoming(false);
+  $("remote").srcObject=null;timerStop();$("mode").textContent="بدون تماس";
+  $("quality").textContent="هنوز تماسی برقرار نشده است.";
+  $("security").textContent="کد امنیتی پس از برقراری تماس نمایش داده می‌شود.";
+  if(!isGuest&&!used){say(message+" لینک دعوت هنوز فعال است.");}
+  else say(message);
+}
+async function acceptCall(){
+  if(!pendingCall||!stream)return;
+  used=true;$("share").disabled=true;$("newLink").disabled=true;showIncoming(false);
+  const c=pendingCall;pendingCall=null;attachCall(c,true);say("در حال برقراری تماس…");
+}
+function rejectCall(){if(pendingCall){pendingCall.close();pendingCall=null;}showIncoming(false);say("درخواست ورود رد شد.");}
+async function flipCamera(){
+  if(!stream)return;
+  const next=currentFacing==="user"?"environment":"user";
+  try{
+    const fresh=await getMedia(next);
+    const newVideo=fresh.getVideoTracks()[0];
+    const oldVideo=stream.getVideoTracks()[0];
+    const sender=activeCall?.peerConnection?.getSenders().find(s=>s.track?.kind==="video");
+    if(sender)await sender.replaceTrack(newVideo);
+    if(oldVideo){stream.removeTrack(oldVideo);oldVideo.stop();}
+    stream.addTrack(newVideo);currentFacing=next;
+    $("local").srcObject=stream;$("local").play().catch(()=>{});
+    say(next==="user"?"دوربین جلو فعال شد.":"دوربین عقب فعال شد.");
+  }catch(e){say("تعویض دوربین ممکن نشد؛ ممکن است دستگاه دوربین دوم نداشته باشد.");}
+}
+function toggleTrack(kind,btn,onText,offText){
+  const track=stream?.getTracks().find(t=>t.kind===kind);
+  if(!track)return;
+  track.enabled=!track.enabled;btn.textContent=track.enabled?onText:offText;
+}
+async function finish(){
+  try{activeCall?.close();pendingCall?.close();}catch{}
+  activeCall=null;pendingCall=null;showIncoming(false);
+  if(peer){try{peer.destroy();}catch{}peer=null;}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  $("local").srcObject=null;$("remote").srcObject=null;
+  $("placeholder").style.display="flex";setButtons(false);timerStop();
+  $("share").disabled=true;$("copy").disabled=true;$("newLink").disabled=true;
+  $("mode").textContent="تماس پایان یافت";say("تماس پایان یافت و دسترسی دوربین و میکروفون آزاد شد.");
+}
+$("accept").onclick=acceptCall;$("reject").onclick=rejectCall;
+$("mic").onclick=()=>toggleTrack("audio",$("mic"),"🎙 قطع میکروفون","🎙 وصل میکروفون");
+$("cam").onclick=()=>toggleTrack("video",$("cam"),"📷 خاموشی دوربین","📷 روشن کردن دوربین");
+$("flip").onclick=flipCamera;$("end").onclick=finish;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("inviteUrl").value);say("لینک دعوت کپی شد.");}catch{ $("inviteUrl").select();say("لینک را به‌صورت دستی کپی کنید.");}};
+$("share").onclick=async()=>{try{await navigator.share({title:"دعوت به تماس تصویری",url:$("inviteUrl").value});}catch(e){if(e.name!=="AbortError")say("اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.");}};
+$("newLink").onclick=()=>{location.hash="";location.reload();};
+window.addEventListener("pagehide",()=>{try{activeCall?.close();peer?.destroy();stream?.getTracks().forEach(t=>t.stop());}catch{}});
+(async()=>{
+  if(!window.isSecureContext){say("برای دسترسی دوربین باید سایت روی HTTPS یا localhost اجرا شود.");return;}
+  const ok=await startMedia();if(!ok)return;
+  createPeer();
+})();
 </script>
 </body>
 </html>
