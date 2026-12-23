@@ -135,7 +135,8 @@ function attach(c) {
   const pc = c.peerConnection;
   c.on('stream', s => {
     $('remote').srcObject = s;
-    $('remote').play().catch(() => $('play').hidden = false);
+    $('remote').play().then(() => $('play').hidden = true)
+      .catch(e => { if (e.name === 'NotAllowedError') $('play').hidden = false; });
   });
   pc.addEventListener('iceconnectionstatechange', () => {
     const st = pc.iceConnectionState;
@@ -173,6 +174,4 @@ $('ok').onclick = () => {
   pending.answer(stream);
   attach(pending);
   pending = null;
-  timer = setTimeout(() => fail('وصل شدن طول کشید. دوباره تلاش کنید.'), 20000);
-};
-$('no'
+  timer 
