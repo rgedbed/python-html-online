@@ -52,6 +52,13 @@ function ask(show) { $('ok').hidden = $('no').hidden = !show; }
 
 function attach(c) {
   call = c;
+  const pc = c.peerConnection;
+  if (room === undefined || !room) say('در حال وصل شدن…');
+  pc?.addEventListener('iceconnectionstatechange', () => {
+    const st = pc.iceConnectionState;
+    if (st === 'connected' || st === 'completed') showCode(c);
+    if (st === 'failed') say('اتصال مستقیم برقرار نشد. اینترنت دیگری امتحان کنید؛ شاید سرور TURN لازم باشد.');
+  });
   c.on('stream', s => { $('remote').srcObject = s; $('remote').play().catch(()=>{}); showCode(c); });
   c.on('close', () => { call = null; $('remote').srcObject = null; say('تماس تمام شد. برای تماس تازه، سازنده صفحه را دوباره باز کند و لینک جدید بفرستد.'); });
   c.on('error', () => say('تماس قطع شد. صفحه را دوباره باز کنید.'));
